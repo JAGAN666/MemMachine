@@ -23,6 +23,58 @@ cp sample_configs/episodic_memory_config.sample configuration.yml
 # - Update host from 'localhost' to 'neo4j' for Docker environment
 ```
 
+## ⚠️ IMPORTANT: Docker Networking Configuration
+
+When running MemMachine in Docker, you MUST use container service names instead of 'localhost':
+
+### Common Pitfall
+Many users configure Neo4j with `localhost:7687` which fails in Docker. This is because:
+- `localhost` inside a container refers to that container only
+- Containers communicate using service names defined in docker-compose.yml
+
+### Correct Configuration for Docker:
+
+| Service | ❌ Wrong (Fails) | ✅ Correct (Works) |
+|---------|------------------|-------------------|
+| Neo4j | `bolt://localhost:7687` | `bolt://neo4j:7687` |
+| PostgreSQL | `postgresql://localhost:5432` | `postgresql://postgres:5432` |
+
+### Example Neo4j Configuration:
+```yaml
+# For Docker deployment:
+vector_graph_store:
+  my_storage_id:
+    provider: neo4j
+    config:
+      uri: 'bolt://neo4j:7687'  # ← Use service name 'neo4j'
+      username: neo4j
+      password: your_password
+```
+
+### For Local Development (without Docker):
+```yaml
+# For local development only:
+vector_graph_store:
+  my_storage_id:
+    provider: neo4j
+    config:
+      uri: 'bolt://localhost:7687'  # ← Use 'localhost' only for local
+      username: neo4j
+      password: your_password
+```
+
+### Troubleshooting Connection Issues:
+1. If you see `ServiceUnavailable: Couldn't connect to localhost:7687`:
+   - Change `localhost` to `neo4j` in your configuration.yml
+2. Verify containers can communicate:
+   ```bash
+   docker exec memmachine-app ping neo4j
+   ```
+3. Check Neo4j is ready:
+   ```bash
+   docker logs memmachine-neo4j | grep "Started"
+   ```
+
 ### 3. Start Services
 
 #### Option A: Using the MemMachine Compose Script (Recommended)
