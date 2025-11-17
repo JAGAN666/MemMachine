@@ -1,119 +1,106 @@
-# MemMachine Agents
+# MemMachine Examples
 
-This directory contains specialized AI agents that integrate with the MemMachine system. Each agent is designed to handle specific domains and use cases, providing tailored query construction and memory management capabilities. These agents leverage MemMachine's memory system to provide context-aware, personalized responses across various domains.
+This directory contains examples demonstrating different ways to integrate with the MemMachine system. Examples are organized by integration type to help you quickly find the approach that best fits your use case.
 
-## Overview
-
-The agents system is built on a modular architecture with:
-- **Base Query Constructor**: Abstract base class for all query constructors
-- **Specialized Agents**: Domain-specific implementations (CRM, Financial Analyst, Health Assistant, etc.)
-- **FastAPI Servers**: RESTful APIs for each agent with comprehensive endpoints
-- **Slack Integration**: Real-time communication capabilities for CRM workflows
-- **Streamlit Frontend**: Interactive web interface for testing and demonstration
-
-## Architecture
+## Directory Structure
 
 ```
 examples/
-├── base_query_constructor.py         # Base class for query constructors
-├── default_query_constructor.py      # Default/general-purpose query constructor
-├── example_server.py                 # Example FastAPI server implementation
-├── crm/                              # CRM-specific agent
-│   ├── crm_server.py                 # CRM FastAPI server
-│   ├── query_constructor.py          # CRM query constructor
-│   ├── slack_server.py               # Slack integration for CRM
-│   ├── slack_service.py              # Slack service utilities
-│   └── README.md                     # CRM-specific documentation
-├── financial_analyst/                # Financial analysis agent
-│   ├── financial_server.py           # Financial analyst FastAPI server
-│   └── query_constructor.py          # Financial query constructor
-├── health_assistant/                 # Health and wellness assistant agent
-│   ├── health_server.py              # Health assistant FastAPI server
-│   └── query_constructor.py          # Health query constructor
-├── writing_assistant/                # Writing assistant agent
-│   ├── writing_assistant_server.py   # Writing assistant FastAPI server
-│   ├── README.md                     # Writing assistant-specific documentation
-│   └── query_constructor.py          # Writing query constructor
-└── frontend/                         # Streamlit web interface
-    ├── app.py                        # Main Streamlit application
-    ├── llm.py                        # LLM integration
-    ├── gateway_client.py             # API client
-    ├── model_config.py               # Model configuration
-    └── styles.css                    # Custom styling
-
+├── ai-agent/              # AI agent framework integrations
+│   ├── crm/              # Customer Relationship Management agent
+│   ├── financial_analyst/ # Financial analysis agent
+│   ├── health_assistant/ # Healthcare assistant agent
+│   ├── writing_assistant/ # Writing assistant agent
+│   ├── frontend/         # Streamlit web interface
+│   ├── base_query_constructor.py
+│   ├── default_query_constructor.py
+│   └── example_server.py
+├── python-sdk/           # Python SDK examples
+│   └── memmachine_client_demo.py
+├── rest-api/             # Direct REST API usage examples
+│   └── (curl examples and HTTP client usage)
+└── mcp-server/           # Model Context Protocol integrations
+    └── langgraph/        # LangGraph integration
 ```
+
+## Integration Methods
+
+### 1. AI Agent Frameworks ([ai-agent/](ai-agent/))
+Build domain-specific AI agents with persistent memory capabilities:
+- **Domain-specific agents**: CRM, Financial Analysis, Health, Writing
+- **Query constructors**: Customize memory retrieval for your domain
+- **FastAPI servers**: Production-ready API endpoints
+- **Frontend demos**: Interactive testing interfaces
+
+**Best for**: Building production AI assistants with specialized knowledge domains
+
+### 2. Python SDK ([python-sdk/](python-sdk/))
+Direct programmatic access to MemMachine:
+- **Type-safe client**: Full Python SDK for all endpoints
+- **Session management**: Easy session and context handling
+- **Async support**: Both sync and async clients available
+
+**Best for**: Python applications needing memory operations, backend services, data pipelines
+
+### 3. REST API ([rest-api/](rest-api/))
+HTTP-based integration for any language or platform:
+- **Language agnostic**: Use curl, httpie, or any HTTP client
+- **OpenAPI docs**: Interactive documentation at `/docs`
+- **Standard HTTP**: Simple POST/GET/DELETE operations
+
+**Best for**: Non-Python applications, microservices, webhook integrations
+
+### 4. MCP Server ([mcp-server/](mcp-server/))
+Model Context Protocol for Claude Desktop and LangGraph:
+- **Claude Desktop**: Memory capabilities for Claude app
+- **LangGraph**: Stateful agent workflows with persistent memory
+- **MCP compatible**: Works with any MCP client
+
+**Best for**: Claude Desktop extensions, LangGraph agents, MCP-compatible applications
+
+## Quick Start
+
+Choose your integration method and see the corresponding directory README:
+
+- **[ai-agent/README.md](ai-agent/README.md)** - Build specialized AI agents
+- **[python-sdk/README.md](python-sdk/README.md)** - Use the Python SDK
+- **[rest-api/README.md](rest-api/README.md)** - Direct HTTP API calls
+- **[mcp-server/README.md](mcp-server/README.md)** - MCP integrations
 
 ## Connecting to MemMachine
 
-Start MemMachine by either running the Python file or the Docker container. These example agents all use the REST API from memmachine's app.py, but you can also integrate using the MCP server.
-These example agents all use the REST API from MemMachine's `app.py`, but you can also integrate using the MCP server for more advanced use cases.
+All examples require a running MemMachine instance. Start MemMachine using either:
 
-## Available Agents
+**Docker Compose** (recommended):
+```bash
+./memmachine-compose.sh
+```
 
-### When running it via Docker or python directly, it will default to using the profile_prompt.py. To use agents other than the default agent, make sure to change the prompt in the configuration file under the prompt/profile section.
-If using Docker, make sure to use a local build image rather than the MemMachine Dockerhub image since that one uses the default profile_prompt.py. 
+**Python directly**:
+```bash
+memmachine-server
+```
 
-### 1. Default Agent (`example_server.py`)
-- **Purpose**: General-purpose AI assistant for any chatbot or conversational interface
-- **Port**: 8000 (configurable via `EXAMPLE_SERVER_PORT`)
-- **Features**: 
-  - Basic memory storage and retrieval
-  - Conversation context management
-  - User profile integration
-- **Use Case**: General conversations, information management, and as a template for custom agents
+The default MemMachine URL is `http://localhost:8080`.
 
-### 2. CRM Agent (`crm/`)
-- **Purpose**: Customer Relationship Management
-- **Port**: 8000 (configurable via `CRM_PORT`)
-- **Features**: 
-  - Customer data management
-  - Sales pipeline tracking
-  - Slack integration for real-time communication
-  - CRM-specific query construction
-- **Use Case**: Sales teams, customer support, relationship management
+## Available AI Agents
 
-### 3. Financial Analyst Agent (`financial_analyst/`)
-- **Purpose**: Financial analysis and reporting
-- **Port**: 8000 (configurable via `FINANCIAL_PORT`)
-- **Features**:
-  - Financial data analysis
-  - Investment insights
-  - Market trend analysis
-  - Financial reporting
-- **Use Case**: Financial advisors, investment teams, accounting departments
+For detailed information about each agent, see **[ai-agent/README.md](ai-agent/README.md)**
 
-### 4. Health Assistant Agent (`health_assistant/`)
-- **Purpose**: Health tracking, wellness guidance, and medical information assistance
-- **Port**: 8000 (configurable via `HEALTH_PORT`)
-- **Features**:
-  - Health and wellness advice and recommendations
-  - Tracking and analyzing health trends over time
-  - Recording and managing medical history
-  - Symptom tracking and health monitoring
-  - Medication and appointment reminders
-- **Use Case**: Health chatbots, patient care systems, wellness applications, and healthcare assistants
+### Domain-Specific Agents (in [ai-agent/](ai-agent/))
 
-### 5. Health Assistant Agent (`writing_assistant/`)
-- **Purpose**: AI-powered Writing assistant
-- **Port**: 8000 (configurable via `WRITING_ASSISTANT_PORT`)
-- **Features**:
-  - Analyzes your writing samples to extract detailed style characteristics
-  - Separate style profiles for different content types (email, blog, LinkedIn, etc.)
-  - Generates new content that matches your established writing patterns
-  - Use /submit command to easily submit writing samples
-- **Use Case**: Technical writers, content creators, professionals looking to maintain a consistent writing style.
+1. **Default Agent** (`ai-agent/example_server.py`) - General-purpose AI assistant
+2. **CRM Agent** (`ai-agent/crm/`) - Customer relationship management with Slack integration
+3. **Financial Analyst** (`ai-agent/financial_analyst/`) - Financial analysis and reporting
+4. **Health Assistant** (`ai-agent/health_assistant/`) - Health tracking and wellness guidance
+5. **Writing Assistant** (`ai-agent/writing_assistant/`) - AI-powered writing with style matching
+6. **Streamlit Frontend** (`ai-agent/frontend/`) - Interactive web interface for testing
 
-### 6. Streamlit Frontend (`frontend/`)
-- **Purpose**: Web-based testing interface and demonstration platform for all agents
-- **Port**: 8502 (configurable via Streamlit default)
-- **Features**:
-  - Interactive web UI for testing and demonstrating agents
-  - Memory management interface with search and filtering
-  - Real-time conversation testing with multiple models
-  - Model selection and configuration across providers
-  - Persona-based testing and user simulation
-  - Response analysis and comparison tools
-- **Use Case**: Development, testing, demonstration, and evaluation of agent capabilities
+### Configuration Note
+
+When running MemMachine via Docker or Python, it defaults to using `profile_prompt.py`. To use specialized agents:
+- Update the prompt in `configuration.yml` under the `prompt/profile` section
+- For Docker: Use a local build image rather than the DockerHub image (which uses the default prompt)
 
 ## Quick Start
 
@@ -126,7 +113,7 @@ If using Docker, make sure to use a local build image rather than the MemMachine
 - Environment variables configured
 - OpenAI API key (or other LLM provider API key)
 
-### Running an Agent
+### Running an AI Agent
 
 1. **Set up environment variables**:
    ```bash
@@ -138,37 +125,34 @@ If using Docker, make sure to use a local build image rather than the MemMachine
 2. **Run a specific agent**:
    ```bash
    # Default agent
+   cd examples/ai-agent
    python example_server.py
-   
+
    # CRM agent
-   cd crm
+   cd examples/ai-agent/crm
    python crm_server.py
-   
+
    # Financial analyst agent
-   cd financial_analyst
+   cd examples/ai-agent/financial_analyst
    python financial_server.py
 
    # Health assistant agent
-   cd health_assistant
+   cd examples/ai-agent/health_assistant
    python health_server.py
 
    # Writing assistant agent
-   cd writing_assistant
+   cd examples/ai-agent/writing_assistant
    python writing_assistant_server.py
-   
+
    # Streamlit frontend (in separate terminal)
-   cd frontend
+   cd examples/ai-agent/frontend
    streamlit run app.py
    ```
 
 3. **Access the services**:
-   - Default Agent API: `http://localhost:8000`
-   - CRM Agent API: `http://localhost:8000` (when running CRM server)
-   - Financial Agent API: `http://localhost:8000` (when running Financial server)
-   - Health Agent API: `http://localhost:8000` (when running Health server)
-   - Writing Agent API: `http://localhost:8000` (when running Writing Assistant server)
-   - Streamlit Frontend: `http://localhost:8502` (when running Streamlit app)
-   - API Documentation: `http://localhost:8000/docs` (FastAPI auto-generated docs)
+   - Agent APIs: `http://localhost:8000`
+   - Streamlit Frontend: `http://localhost:8502`
+   - API Documentation: `http://localhost:8000/docs`
 
 ## Using the Streamlit Frontend for Testing
 
@@ -183,7 +167,7 @@ The Streamlit frontend provides an interactive web interface for testing all age
 
 2. **Run the frontend**:
    ```bash
-   cd agents/frontend
+   cd examples/ai-agent/frontend
    streamlit run app.py
    ```
 
@@ -214,15 +198,15 @@ The Streamlit frontend provides an interactive web interface for testing all age
 1. **Start Services**:
    ```bash
    # Terminal 1: Start MemMachine backend
-   cd memmachine/src
-   python -m server.app
-   
+   memmachine-server
+   # Or via Docker: ./memmachine-compose.sh
+
    # Terminal 2: Start an agent (e.g., CRM)
-   cd agents/crm
+   cd examples/ai-agent/crm
    python crm_server.py
-   
+
    # Terminal 3: Start the frontend
-   cd examples/frontend
+   cd examples/ai-agent/frontend
    streamlit run app.py
    ```
 
@@ -344,14 +328,14 @@ The CRM agent includes Slack integration for real-time communication:
 
 1. **Create agent directory**:
    ```bash
-   mkdir examples/new_agent
-   cd examples/new_agent
+   mkdir examples/ai-agent/new_agent
+   cd examples/ai-agent/new_agent
    ```
 
 2. **Implement query constructor**:
    ```python
    from base_query_constructor import BaseQueryConstructor
-   
+
    class NewAgentQueryConstructor(BaseQueryConstructor):
        def create_query(self, **kwargs) -> str:
            # Implement domain-specific logic
@@ -362,10 +346,10 @@ The CRM agent includes Slack integration for real-time communication:
    ```python
    from fastapi import FastAPI
    from query_constructor import NewAgentQueryConstructor
-   
+
    app = FastAPI(title="New Agent Server")
    constructor = NewAgentQueryConstructor()
-   
+
    # Implement endpoints
    ```
 
