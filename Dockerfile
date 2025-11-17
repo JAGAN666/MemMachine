@@ -1,73 +1,42 @@
-#
-# Stage 1: Builder
-#
-FROM python:3.12-slim-trixie AS builder
+# MemMachine Production Dockerfile
+# Installs from PyPI package instead of building from source
+FROM python:3.12-slim-trixie
 
-# Update OS and Python/PIP Packages
-# Install curl
+# Update system packages for security
 RUN apt-get update && \
     apt-get upgrade -y && \
-    apt-get install -y curl && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
+# Upgrade pip to latest version
 RUN python -m pip install --upgrade pip
 
-# Copy uv binary from the source image INTO the builder stage
-COPY --from=ghcr.io/astral-sh/uv:0.8.15 /uv /uvx /usr/local/bin/
-
+# Set working directory
 WORKDIR /app
 
-# Copy dependency files
-COPY pyproject.toml uv.lock ./
-
-# Determine whether to include GPU dependencies
+# GPU support argument (default: CPU only)
 ARG GPU="false"
 
-# Install dependencies into a virtual environment, but NOT the project itself
-RUN --mount=type=cache,target=/root/.cache/uv \
-    if [ "$GPU" = "true" ]; then \
-        uv sync --locked --no-install-project --no-editable --no-dev --extra gpu; \
+# Install MemMachine from PyPI
+# - CPU version: memmachine
+# - GPU version: memmachine[gpu] (includes sentence-transformers)
+RUN if [ "$GPU" = "true" ]; then \
+        echo "Installing MemMachine with GPU support..." && \
+        pip install --no-cache-dir "memmachine[gpu]"; \
     else \
-        uv sync --locked --no-install-project --no-editable --no-dev; \
+        echo "Installing MemMachine (CPU only)..." && \
+        pip install --no-cache-dir memmachine; \
     fi
 
-# Copy the application source code
-COPY . /app
-
-# Install the project itself from the local source
-RUN --mount=type=cache,target=/root/.cache/uv \
-    if [ "$GPU" = "true" ]; then \
-        uv sync --locked --no-editable --no-dev --extra gpu; \
-    else \
-        uv sync --locked --no-editable --no-dev; \
-    fi
-
-#
-# Stage 2: Final
-#
-FROM python:3.12-slim-trixie AS final
-
-# Update OS and Python/PIP Packages
-# Install curl
-RUN apt-get update && \
-    apt-get upgrade -y && \
-    apt-get install -y curl && \
-    apt-get clean && \
-    rm -rf /var/lib/apt/lists/*
-
-RUN python -m pip install --upgrade pip
-
-WORKDIR /app
-
-# Copy the environment from the builder stage
-COPY --from=builder /app/.venv /app/.venv
-
-# Set the PATH to include the virtual environment's bin directory
-ENV PATH="/app/.venv/bin:$PATH"
-
-# Download NLTK data and models
+# Download required NLTK data
 RUN python -c "import nltk; nltk.download('punkt_tab'); nltk.download('stopwords')"
 
+# Expose the default port
 EXPOSE 8080
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -f http://localhost:8080/health || exit 1
+
+# Run schema sync and start server
 CMD ["sh", "-c", "memmachine-sync-profile-schema && memmachine-server"]
