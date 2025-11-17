@@ -976,6 +976,7 @@ async def add_memory(
     episode.merge_and_validate_session(session)
     episode.update_response_session_header(response)
     await _add_memory(episode)
+    return {"status": "ok"}
 
 
 async def _add_memory(episode: NewEpisode):
@@ -1052,6 +1053,7 @@ async def add_episodic_memory(
     episode.merge_and_validate_session(session)
     episode.update_response_session_header(response)
     await _add_episodic_memory(episode)
+    return {"status": "ok"}
 
 
 async def _add_episodic_memory(episode: NewEpisode):
@@ -1116,6 +1118,7 @@ async def add_profile_memory(
     episode.merge_and_validate_session(session)
     episode.update_response_session_header(response)
     await _add_profile_memory(episode)
+    return {"status": "ok"}
 
 
 async def _add_profile_memory(episode: NewEpisode):
@@ -1314,6 +1317,7 @@ async def delete_session_data(
     delete_req.merge_and_validate_session(session)
     delete_req.update_response_session_header(response)
     await _delete_session_data(delete_req)
+    return {"status": "ok"}
 
 
 async def _delete_session_data(delete_req: DeleteDataRequest):
